@@ -5,7 +5,8 @@ Appli web gratuite qui affiche les stations-service les moins chères autour de 
 - **Position** : bouton « Me localiser » (GPS du téléphone) ou recherche d'une ville / d'un code postal.
 - **Prix** : API ouverte du gouvernement, jeu « Prix des carburants en France – Flux instantané – v2 » (DGCCRF, mis à jour toutes les 10 min environ) sur data.economie.gouv.fr. Aucune clé, aucun abonnement.
 - **Recherche de lieu** : API de géocodage de l'IGN (data.geopf.fr).
-- **Carte** : MapLibre + style « Liberty » d’OpenFreeMap (gratuit, sans clé, données OpenStreetMap).
+- **Carte** : MapLibre + style « Liberty » d’OpenFreeMap (gratuit, sans clé, données OpenStreetMap). Bouton « Plein écran » (le bouton retour du téléphone la referme), fiche de la station dans la carte, « Chercher ici » après un déplacement, bouton pour recentrer. Les petites stations sont dessinées par la carte elle-même (plus fluide qu'avec des éléments HTML).
+- **Enseignes** : les prix officiels ne donnent pas le nom de l'enseigne. L'appli interroge l'API Overpass d'OpenStreetMap (`amenity=fuel`) sur la zone affichée et associe chaque station officielle à la station OpenStreetMap la plus proche (300 m maximum, une seule fois chacune). Résultat gardé 30 jours dans le téléphone. Si OpenStreetMap ne répond pas, l'appli affiche simplement l'adresse.
 
 ## Fichiers
 

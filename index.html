@@ -90,8 +90,39 @@ h1{font:700 clamp(30px,6vw,40px)/1 "Barlow Condensed",sans-serif;letter-spacing:
 .stat b{display:block;font:700 26px/1.1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
 .stat span{font-size:13px;color:var(--muted);line-height:1.3;display:block}
 .stat.save b{color:var(--green)}
-#map{height:320px;border-radius:18px;border:1px solid var(--line);background:#e8eae6;z-index:0;overflow:hidden}
+.mapbox{position:relative}
+#map{height:400px;height:min(54svh,460px);min-height:300px;border-radius:18px;border:1px solid var(--line);background:#e8eae6;z-index:0;overflow:hidden}
 .mapnote{font-size:13px;color:var(--muted);margin:6px 2px 0}
+.mbtns{position:absolute;z-index:5;top:10px;right:10px;display:grid;justify-items:end;gap:8px}
+.mbtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:44px;height:44px;padding:0 12px;border-radius:12px;border:0;background:#fff;color:#121417;font-weight:600;font-size:15px;box-shadow:0 2px 10px rgba(0,0,0,.28);cursor:pointer;white-space:nowrap}
+.mbtn.ico{padding:0}
+.mbtn svg{width:20px;height:20px;flex:none}
+.here{position:absolute;z-index:5;bottom:16px;left:50%;transform:translateX(-50%);display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:0;background:#121417;color:#fff;font-weight:600;font-size:15px;box-shadow:0 4px 14px rgba(0,0,0,.3);cursor:pointer;white-space:nowrap}
+.here svg{width:17px;height:17px}
+.mcard{position:absolute;z-index:6;left:10px;right:10px;bottom:10px;max-width:460px;margin:0 auto;background:var(--bg);color:var(--ink);border-radius:16px;box-shadow:0 10px 32px rgba(0,0,0,.32);padding:12px 14px;display:grid;gap:5px}
+.mc-x{position:absolute;top:4px;right:4px;width:40px;height:40px;border:0;background:none;color:var(--muted);font-size:26px;line-height:1;cursor:pointer;border-radius:10px}
+.mc-brand{font:700 23px/1.1 "Barlow Condensed",sans-serif;padding-right:36px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mc-row{display:flex;align-items:baseline;gap:4px 10px;flex-wrap:wrap}
+.mc-price{font:700 34px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mc-price small{font-size:.45em;color:var(--muted)}
+.mc-sub{font-size:14px;color:var(--muted)}
+.mc-addr{font-size:14px;line-height:1.35}
+.mgo{display:flex;gap:8px;margin-top:5px}
+.mgo a{flex:1 1 0;min-height:44px;display:flex;align-items:center;justify-content:center;border-radius:11px;background:var(--panel);border:1px solid var(--line);color:var(--ink);font-weight:600;font-size:15px;text-decoration:none}
+.mgo a:first-child{background:var(--green);border-color:var(--green);color:var(--green-ink)}
+.mapwrap.full{position:fixed;inset:0;top:0;z-index:1500;height:100vh;height:100dvh;background:var(--bg)}
+.mapwrap.full .mapbox{height:100%}
+.mapwrap.full #map{height:100%!important;max-height:none;min-height:0;border:0;border-radius:0}
+.mapwrap.full .mapnote{display:none}
+.mapwrap.full .mbtns{top:calc(10px + env(safe-area-inset-top,0px));right:calc(10px + env(safe-area-inset-right,0px))}
+.mapwrap.full .here{bottom:calc(20px + env(safe-area-inset-bottom,0px))}
+.mapbox.carded .here{display:none!important}
+.mapwrap.full .mcard{bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+.mapwrap.full .maplibregl-ctrl-top-left{top:env(safe-area-inset-top,0px)}
+html.lock,html.lock body{overflow:hidden;overscroll-behavior:none}
+.tbrand{font:700 27px/1.1 "Barlow Condensed",sans-serif;letter-spacing:.01em;margin-bottom:2px!important}
+.st .b{font:700 20px/1.15 "Barlow Condensed",sans-serif;letter-spacing:.01em;overflow-wrap:anywhere}
+.st .ad{font-size:14px;line-height:1.35;overflow-wrap:anywhere}
 .lhead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:4px 0 8px}
 .lhead h2{font:700 24px/1.1 "Barlow Condensed",sans-serif;margin:0}
 .list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
@@ -169,9 +200,17 @@ footer p{margin:0 0 6px;max-width:70ch}
     <div class="stats" id="stats" hidden></div>
     <div id="msg"></div>
   </div>
-  <div class="mapwrap">
-    <div id="map" role="region" aria-label="Carte des stations"></div>
-    <p class="mapnote" id="mapnote">Distances à vol d’oiseau.</p>
+  <div class="mapwrap" id="mapwrap">
+    <div class="mapbox" id="mapbox">
+      <div id="map" role="region" aria-label="Carte des stations"></div>
+      <div class="mbtns">
+        <button class="mbtn" id="fsBtn" type="button"></button>
+        <button class="mbtn ico" id="recBtn" type="button" aria-label="Recentrer la carte" title="Recentrer"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="currentColor"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
+      </div>
+      <button class="here" id="hereBtn" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M15.5 15.5 21 21"/></svg>Chercher ici</button>
+      <div class="mcard" id="mcard" role="dialog" aria-label="Station sélectionnée" hidden></div>
+    </div>
+    <p class="mapnote" id="mapnote">Distances à vol d’oiseau. Touchez un prix ou un point pour voir la station.</p>
   </div>
   <section class="listwrap" id="listwrap" hidden>
     <div class="lhead">
@@ -195,7 +234,7 @@ footer p{margin:0 0 6px;max-width:70ch}
 <footer class="wrap">
   <button class="linkbtn" type="button" id="instFoot" hidden>Installer l’appli sur mon téléphone</button>
   <p>Prix officiels déclarés par les stations au site gouvernemental prix-carburants.gouv.fr (données ouvertes DGCCRF, mises à jour toutes les 10 minutes environ). Un prix peut avoir changé depuis sa dernière mise à jour : l’heure est indiquée pour chaque station.</p>
-  <p>Votre position reste sur votre téléphone : elle sert seulement à interroger l’API publique des prix. Carte OpenFreeMap, données © les contributeurs OpenStreetMap.</p>
+  <p>Votre position reste sur votre téléphone : elle sert seulement à interroger l’API publique des prix. Carte OpenFreeMap. Fond de carte et noms des enseignes © les contributeurs OpenStreetMap : l’enseigne est celle de la station repérée au même endroit sur OpenStreetMap.</p>
 </footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.js"></script>
@@ -218,7 +257,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const store={get(k,d){try{const v=localStorage.getItem('pm.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('pm.'+k,JSON.stringify(v))}catch(e){}}};
 const isApple=/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent);
 
-const S={fuel:store.get('fuel','gazole'),radius:store.get('radius',10),sort:'price',pos:store.get('pos',null),stations:[],sel:null,shown:PAGE,loading:false,error:null,req:0};
+const S={fuel:store.get('fuel','gazole'),radius:store.get('radius',10),sort:'price',pos:store.get('pos',null),stations:[],sel:null,shown:PAGE,loading:false,error:null,req:0,rank:new Map(),full:false};
 if(!FUELS.some(f=>f.k===S.fuel))S.fuel='gazole';
 if(!RADII.includes(S.radius))S.radius=10;
 const fuel=()=>FUELS.find(f=>f.k===S.fuel);
@@ -267,25 +306,39 @@ $('more').addEventListener('click',()=>{S.shown+=PAGE;renderList()});
 
 /* ---------- carte (MapLibre + OpenFreeMap, gratuit et sans clé) ---------- */
 const STYLE='https://tiles.openfreemap.org/styles/liberty';
-let map=null,mapReady=false,meMk=null,markers=new Map();
 const EMPTY={type:'FeatureCollection',features:[]};
-function mapOff(){$('map').hidden=true;$('mapnote').textContent='Carte indisponible sur cet appareil. La liste reste à jour.'}
+let map=null,mapReady=false,meMk=null,pins=new Map(),dotData=EMPTY;
+function mapOff(){$('mapbox').hidden=true;$('mapnote').textContent='Carte indisponible sur cet appareil. La liste reste à jour.'}
 function initMap(){
   if(map)return;
   if(!window.maplibregl){mapOff();return}
   try{
-    map=new maplibregl.Map({container:'map',style:STYLE,center:[2.4,46.6],zoom:4.6,attributionControl:{compact:true},dragRotate:false,pitchWithRotate:false,cooperativeGestures:false});
+    map=new maplibregl.Map({container:'map',style:STYLE,center:[2.4,46.6],zoom:4.6,attributionControl:{compact:true},
+      dragRotate:false,pitchWithRotate:false,maxPitch:0,cooperativeGestures:false,
+      fadeDuration:0,renderWorldCopies:false,clickTolerance:6,pixelRatio:Math.min(window.devicePixelRatio||1,2)});
   }catch(e){map=null;mapOff();return}
   map.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-left');
   map.touchZoomRotate.disableRotation();
+  if(map.keyboard&&map.keyboard.disableRotation)map.keyboard.disableRotation();
   map.scrollZoom.disable();
   map.getCanvas().addEventListener('click',()=>map.scrollZoom.enable(),{once:true});
   map.on('load',()=>{
+    // Rendu plus léger sur téléphone : pas de bâtiments en relief.
+    try{map.getStyle().layers.filter(l=>l.type==='fill-extrusion').forEach(l=>map.removeLayer(l.id))}catch(e){}
     map.addSource('zone',{type:'geojson',data:EMPTY});
     map.addLayer({id:'zone-fill',type:'fill',source:'zone',paint:{'fill-color':'#0a8f4e','fill-opacity':.06}});
     map.addLayer({id:'zone-line',type:'line',source:'zone',paint:{'line-color':'#0a8f4e','line-width':1.5,'line-opacity':.8}});
-    mapReady=true;drawZone();
+    // Les petites stations sont dessinées par la carte elle-même : glisser reste fluide même avec 300 points.
+    map.addSource('st',{type:'geojson',data:EMPTY});
+    map.addLayer({id:'st-dot',type:'circle',source:'st',paint:{
+      'circle-radius':['interpolate',['linear'],['zoom'],9,5,15,8],
+      'circle-color':'#ffffff','circle-stroke-width':3,
+      'circle-stroke-color':['match',['get','k'],1,'#d48300',2,'#c9342b','#0a8f4e']}});
+    mapReady=true;drawZone();drawDots();
   });
+  map.on('click',onMapTap);
+  map.on('dragend',checkHere);
+  map.on('zoomend',e=>{if(e.originalEvent)checkHere()});
 }
 initMap();
 
@@ -299,38 +352,200 @@ function drawZone(){
   for(let a=0;a<=64;a++){const t=a/64*2*Math.PI;ring.push([lon+Math.cos(t)*dLon,lat+Math.sin(t)*dLat])}
   src.setData({type:'Feature',geometry:{type:'Polygon',coordinates:[ring]},properties:{}});
 }
-function clearMap(){markers.forEach(v=>v.m.remove());markers.clear();if(meMk){meMk.remove();meMk=null}}
+function clearMap(){pins.forEach(v=>v.m.remove());pins.clear();if(meMk){meMk.remove();meMk=null}}
 const LABELS=15;
-const zi=(i,on)=>on?3000:i<LABELS?1000-i:1;
-function makeMarker(v){
-  const lab=v.i<LABELS||v.on,el=document.createElement('div');
-  el.className='mk';el.title=v.s.adresse+', '+v.s.ville;
+function drawDots(){
+  if(!map||!mapReady)return;
+  const src=map.getSource('st');if(!src)return;
+  src.setData(dotData);
+  map.setFilter('st-dot',['!=',['get','id'],S.sel||'']);
+}
+function makePin(v){
+  const el=document.createElement('div');
+  el.className='mk';el.title=(v.s.brand?v.s.brand+' · ':'')+v.s.adresse+', '+v.s.ville;
   const inner=document.createElement('span');
-  inner.className=lab?'pin '+v.k+(v.on?' on':''):'dot '+v.k;
-  if(lab)inner.textContent=fmtP(v.s.price);
-  el.append(inner);el.style.zIndex=zi(v.i,v.on);
-  el.addEventListener('click',e=>{e.stopPropagation();select(v.s.id,true)});
-  v.m=new maplibregl.Marker({element:el,anchor:lab?'bottom':'center'}).setLngLat([v.s.lon,v.s.lat]).addTo(map);
+  inner.className='pin '+v.k+(v.on?' on':'');
+  inner.textContent=fmtP(v.s.price);
+  el.append(inner);el.style.zIndex=v.on?3000:1000-v.i;
+  el.addEventListener('click',e=>{e.stopPropagation();select(v.s.id,'map')});
+  v.m=new maplibregl.Marker({element:el,anchor:'bottom'}).setLngLat([v.s.lon,v.s.lat]).addTo(map);
+  pins.set(v.s.id,v);
+}
+function fitZone(anim){
+  if(!map||!S.pos)return;
+  const {lat,lon}=S.pos,{dLat,dLon}=zoneBox(lat,lon,S.radius);
+  map.resize();
+  map.fitBounds([[lon-dLon,lat-dLat],[lon+dLon,lat+dLat]],{padding:12,duration:anim?500:0});
+  $('hereBtn').hidden=true;
 }
 function drawMap(){
   if(!map)return;
-  clearMap();
-  if(!S.pos){drawZone();return}
+  clearMap();S.rank=new Map();dotData=EMPTY;
+  if(!S.pos){drawDots();drawZone();return}
   const {lat,lon}=S.pos;
   const me=document.createElement('div');me.className='me';
   meMk=new maplibregl.Marker({element:me}).setLngLat([lon,lat]).addTo(map);
   drawZone();
-  const st=S.stations.filter(s=>!s.out);
-  if(st.length){
-    const lo=st[0].price,hi=st[st.length-1].price;
-    st.slice(0,200).forEach((s,i)=>{const v={s,i,k:i===0?'best':'k'+priceClass(s.price,lo,hi),on:false};makeMarker(v);markers.set(s.id,v)});
+  const ok=S.stations.filter(s=>!s.out),feats=[];
+  if(ok.length){
+    const lo=ok[0].price,hi=ok[ok.length-1].price;
+    ok.slice(0,300).forEach((s,i)=>{
+      const c=priceClass(s.price,lo,hi),k=i===0?'best':'k'+c;
+      S.rank.set(s.id,{i,k});
+      if(i<LABELS)makePin({s,i,k,on:false});
+      else feats.push({type:'Feature',geometry:{type:'Point',coordinates:[s.lon,s.lat]},properties:{id:s.id,k:c}});
+    });
   }
-  const {dLat,dLon}=zoneBox(lat,lon,S.radius);
-  map.resize();
-  map.fitBounds([[lon-dLon,lat-dLat],[lon+dLon,lat+dLat]],{padding:12,duration:0});
+  dotData={type:'FeatureCollection',features:feats};drawDots();
+  fitZone(false);
 }
 function refreshPins(){
-  markers.forEach((v,id)=>{const on=id===S.sel;if(on!==v.on){v.on=on;v.m.remove();makeMarker(v)}});
+  if(!map)return;
+  pins.forEach((v,id)=>{
+    const on=id===S.sel;
+    if(v.i>=LABELS&&!on){v.m.remove();pins.delete(id);return}
+    v.on=on;const el=v.m.getElement();
+    el.firstChild.classList.toggle('on',on);el.style.zIndex=on?3000:1000-v.i;
+  });
+  if(S.sel&&!pins.has(S.sel)){const s=cur(),r=S.rank.get(S.sel);if(s&&r)makePin({s,i:r.i,k:r.k,on:true})}
+  if(mapReady)map.setFilter('st-dot',['!=',['get','id'],S.sel||'']);
+}
+function onMapTap(e){
+  const t=e.originalEvent&&e.originalEvent.target;
+  if(t&&t.closest&&t.closest('.mk'))return;
+  if(mapReady){
+    // Zone de toucher large autour du doigt : pas besoin de viser le point au pixel près.
+    const p=e.point,r=20;
+    const f=map.queryRenderedFeatures([[p.x-r,p.y-r],[p.x+r,p.y+r]],{layers:['st-dot']});
+    if(f.length){
+      let best=f[0],bd=Infinity;
+      for(const x of f){const q=map.project(x.geometry.coordinates),d=(q.x-p.x)**2+(q.y-p.y)**2;if(d<bd){bd=d;best=x}}
+      select(String(best.properties.id),'map');return;
+    }
+  }
+  if(S.sel)select(null,'map');
+}
+function checkHere(){
+  if(!map||!S.pos)return;
+  // La station ouverte est sortie de l'écran : on ferme sa fiche.
+  const s=cur();
+  if(s){const p=map.project([s.lon,s.lat]),box=map.getContainer();if(p.x<0||p.y<0||p.x>box.clientWidth||p.y>box.clientHeight)select(null,'map')}
+  const c=map.getCenter(),d=haversine(S.pos.lat,S.pos.lon,c.lat,c.lng);
+  $('hereBtn').hidden=!(d>Math.max(2,S.radius*.5));
+}
+$('hereBtn').addEventListener('click',()=>{
+  if(!map)return;
+  const c=map.getCenter();
+  S.pos={lat:c.lat,lon:c.lng,label:'la zone de la carte'};store.set('pos',S.pos);
+  $('hereBtn').hidden=true;load();reverse(S.pos);
+});
+$('recBtn').addEventListener('click',()=>{if(S.pos)fitZone(true);else locate()});
+
+/* ---------- carte en plein écran ---------- */
+const ICON_FULL='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+const ICON_CLOSE='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/></svg>';
+function fsLabel(){$('fsBtn').innerHTML=S.full?ICON_CLOSE+'Fermer':ICON_FULL+'Plein écran';$('fsBtn').setAttribute('aria-label',S.full?'Fermer la carte':'Afficher la carte en plein écran')}
+fsLabel();
+function setFull(on,fromPop){
+  if(!map||S.full===on)return;
+  S.full=on;fsLabel();
+  $('mapwrap').classList.toggle('full',on);
+  document.documentElement.classList.toggle('lock',on);
+  if(on){map.scrollZoom.enable();try{history.pushState({pmMap:1},'')}catch(e){}}
+  else if(!fromPop&&history.state&&history.state.pmMap){try{history.back()}catch(e){}}
+  map.resize();
+  const s=cur();if(s)showOnMap(s);
+}
+$('fsBtn').addEventListener('click',()=>setFull(!S.full));
+addEventListener('popstate',()=>{if(S.full)setFull(false,true)});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&S.full)setFull(false)});
+
+/* ---------- fiche de la station dans la carte ---------- */
+function cur(){return S.sel?S.stations.find(x=>x.id===S.sel):null}
+function cardH(){const c=$('mcard');return c.hidden?0:c.offsetHeight+10}
+function showOnMap(s){
+  if(!map)return;
+  const p=map.project([s.lon,s.lat]),box=map.getContainer(),h=box.clientHeight,w=box.clientWidth,ch=cardH();
+  if(p.y>h-ch-24||p.y<60||p.x<24||p.x>w-24)map.easeTo({center:[s.lon,s.lat],offset:[0,-ch/2],duration:400});
+}
+function renderCard(){
+  const c=$('mcard'),s=cur();
+  $('mapbox').classList.toggle('carded',!!s);
+  if(!s){c.hidden=true;c.innerHTML='';return}
+  const ok=S.stations.filter(x=>!x.out),lo=ok.length?ok[0].price:s.price,hi=ok.length?ok[ok.length-1].price:s.price,d=s.price-lo;
+  const cls=s.out?'':'c'+priceClass(s.price,lo,hi);
+  c.innerHTML=`<button class="mc-x" type="button" aria-label="Fermer la fiche">×</button>
+    <div class="mc-brand">${esc(s.brand||s.adresse)}</div>
+    <div class="mc-row"><span class="mc-price ${cls}">${fmtP(s.price)}<small> €/L</small></span><span class="mc-sub">${s.out?'en rupture':d<.0005?'le moins cher':'+'+fmtP(d)+' €'} · ${fmtD(s.dist)}</span></div>
+    <div class="mc-addr">${s.brand?esc(s.adresse)+', ':''}${esc(s.cp)} ${esc(s.ville)}</div>
+    <div class="mc-sub">Prix mis à jour ${ago(s.maj)}${s.h24?' · 24h/24':''}${s.autoroute?' · autoroute':''}</div>
+    <div class="mgo">${navLinks(s).map(l=>`<a href="${l.u}" target="_blank" rel="noopener">${l.t}</a>`).join('')}</div>`;
+  c.hidden=false;
+  c.querySelector('.mc-x').addEventListener('click',()=>select(null,'map'));
+}
+
+/* ---------- enseignes (OpenStreetMap) ---------- */
+// Les prix officiels ne donnent pas l'enseigne : on prend celle de la station OpenStreetMap au même endroit.
+const OVERPASS=['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter'];
+const BR_TTL=30*864e5;
+let brandCache=store.get('brands',{});
+if(!brandCache||typeof brandCache!=='object')brandCache={};
+const BRANDS=[[/^(e\.?\s*)?leclerc\b/i,'E.Leclerc'],[/^total\s*(energies\s*)?access\b/i,'TotalEnergies Access'],[/^total(\s*energies)?$/i,'TotalEnergies'],
+  [/^intermarch[eé]/i,'Intermarché'],[/^syst[eè]me\s*u$/i,'Système U'],[/^esso\s*express$/i,'Esso Express'],[/^esso$/i,'Esso'],[/^bp$/i,'BP'],[/^avia$/i,'Avia'],[/^shell$/i,'Shell']];
+const GENERIC=/^(stations?([- ]?services?)?|carburants?|fuel|gas station|essence|pompes?( à essence)?|libre[- ]service)$/i;
+function brandOf(t){
+  t=t||{};
+  let b=String(t.brand||'').trim();
+  if(!b){const n=String(t.name||'').trim();b=n&&!GENERIC.test(n)?n:String(t.operator||'').trim()}
+  if(GENERIC.test(b))return '';
+  for(const [re,v] of BRANDS)if(re.test(b))return v;
+  return b.length>40?b.slice(0,38)+'…':b;
+}
+function applyBrands(){S.stations.forEach(s=>{const c=brandCache[s.id];s.brand=c?c[0]:''})}
+let brBusy=false;
+async function fetchBrands(){
+  if(brBusy)return;
+  const now=Date.now();
+  const need=S.stations.filter(s=>{const c=brandCache[s.id];return !c||now-c[1]>BR_TTL});
+  if(!need.length)return;
+  brBusy=true;const rq=S.req;
+  try{
+    let so=90,we=180,no=-90,ea=-180;
+    for(const x of need){so=Math.min(so,x.lat);no=Math.max(no,x.lat);we=Math.min(we,x.lon);ea=Math.max(ea,x.lon)}
+    const pad=.006,bb=[so-pad,we-pad,no+pad,ea+pad].map(v=>v.toFixed(4)).join(',');
+    const query=`[out:json][timeout:25];nwr["amenity"="fuel"](${bb});out center tags;`;
+    let els=null;
+    for(const url of OVERPASS){
+      const ac=new AbortController(),to=setTimeout(()=>ac.abort(),15000);
+      try{
+        const r=await fetch(url+'?data='+encodeURIComponent(query),{signal:ac.signal});
+        if(r.ok){const j=await r.json();if(j&&Array.isArray(j.elements)){els=j.elements;break}}
+      }catch(e){}finally{clearTimeout(to)}
+    }
+    if(!els)return;
+    const osm=els.map(x=>({lat:x.lat??(x.center&&x.center.lat),lon:x.lon??(x.center&&x.center.lon),b:brandOf(x.tags)})).filter(o=>isFinite(o.lat)&&isFinite(o.lon));
+    // Chaque station OpenStreetMap ne sert qu'une fois, en partant des paires les plus proches (300 m maximum).
+    const pairs=[];
+    need.forEach((s,a)=>osm.forEach((o,b)=>{
+      if(Math.abs(o.lat-s.lat)>.003||Math.abs(o.lon-s.lon)>.0045)return;
+      const d=haversine(s.lat,s.lon,o.lat,o.lon);if(d<=.3)pairs.push([d,a,b]);
+    }));
+    pairs.sort((x,y)=>x[0]-y[0]);
+    const usedS=new Set(),usedO=new Set(),got=new Map();
+    for(const [,a,b] of pairs){if(usedS.has(a)||usedO.has(b))continue;usedS.add(a);usedO.add(b);got.set(a,osm[b].b)}
+    const t=Date.now();
+    need.forEach((s,a)=>{brandCache[s.id]=[got.get(a)||'',t]});
+    for(const k in brandCache){const v=brandCache[k];if(!Array.isArray(v)||t-v[1]>BR_TTL)delete brandCache[k]}
+    const keys=Object.keys(brandCache);
+    if(keys.length>4000)keys.sort((x,y)=>brandCache[x][1]-brandCache[y][1]).slice(0,keys.length-4000).forEach(k=>delete brandCache[k]);
+    store.set('brands',brandCache);
+    applyBrands();
+    if(!S.loading&&S.stations.length){renderBest();renderList();renderCard();pins.forEach(v=>{v.m.getElement().title=(v.s.brand?v.s.brand+' · ':'')+v.s.adresse+', '+v.s.ville})}
+  }finally{
+    brBusy=false;
+    // Une nouvelle recherche est arrivée pendant la requête : on complète ses enseignes (une seule fois).
+    if(rq!==S.req&&S.stations.some(s=>!brandCache[s.id]))setTimeout(fetchBrands,0);
+  }
 }
 
 /* ---------- position ---------- */
@@ -429,6 +644,7 @@ async function load(){
   const id=++S.req;if(ctrl)ctrl.abort();ctrl=new AbortController();
   const f=fuel(),{lat,lon}=S.pos;
   S.loading=true;S.error=null;S.sel=null;S.shown=PAGE;
+  $('hereBtn').hidden=true;renderCard();refreshPins();
   if(!S.stations.length)renderTotem('loading');else $('totem').style.opacity=.55;
   $('msg').innerHTML='';
   const where=`within_distance(geom, geom'POINT(${lon.toFixed(5)} ${lat.toFixed(5)})', ${S.radius}km) and ${f.k}_prix is not null`;
@@ -442,7 +658,9 @@ async function load(){
     const seen=new Set();
     S.stations=recs.map(r=>normalize(r,f)).filter(s=>s.price>0&&isFinite(s.lat)&&!seen.has(s.id)&&seen.add(s.id)).map(s=>(s.dist=haversine(lat,lon,s.lat,s.lon),s)).sort((a,b)=>(a.out-b.out)||(a.price-b.price)||(a.dist-b.dist));
     S.loading=false;
+    applyBrands();
     render();
+    fetchBrands();
   }catch(e){
     if(e.name==='AbortError'||id!==S.req)return;
     S.loading=false;S.error=e;$('totem').style.opacity=1;
@@ -461,7 +679,9 @@ function renderTotem(mode,text){
   const head=`<div class="thead"><span class="fueltag">${f.label} <i>${f.sub}</i></span><span class="klabel">${mode==='best'?'Le moins cher':''}</span></div>`;
   if(mode==='empty'){
     t.innerHTML=head+`<div class="price dim">-,---<small>€/L</small></div><p class="addr">Où êtes-vous ?</p><p class="meta">Touchez « Me localiser » ou tapez une ville pour voir les stations les moins chères autour de vous.</p>`;
-    $('stats').hidden=true;$('listwrap').hidden=true;if(map)clearMap();return;
+    $('stats').hidden=true;$('listwrap').hidden=true;S.sel=null;renderCard();
+    if(map){clearMap();dotData=EMPTY;drawDots()}
+    return;
   }
   if(mode==='loading'){
     t.innerHTML=head+`<div class="price dim">-,---<small>€/L</small></div><p class="addr">${esc(text||'Recherche des prix…')}</p><p class="meta">Prix officiels en direct</p>`;return;
@@ -478,15 +698,21 @@ function render(){
     drawMap();return;
   }
   const b=ok[0];
-  $('totem').innerHTML=`<div class="thead"><span class="fueltag">${f.label} <i>${f.sub}</i></span><span class="klabel">Le moins cher à ${fmtD(b.dist)}</span></div>
-    <div class="price">${fmtP(b.price)}<small>€/L</small></div>
-    <p class="addr">${esc(b.adresse)}<br>${esc(b.cp)} ${esc(b.ville)}</p>
-    <p class="meta"><span>Prix mis à jour ${ago(b.maj)}</span>${b.h24?'<span class="badge">24h/24</span>':''}${b.autoroute?'<span class="badge">Autoroute</span>':''}</p>
-    <div class="go">${navLinks(b).map(l=>`<a href="${l.u}" target="_blank" rel="noopener">${l.t}</a>`).join('')}</div>`;
+  renderBest();
   const ps=ok.map(s=>s.price),n=ps.length,med=n%2?ps[(n-1)/2]:(ps[n/2-1]+ps[n/2])/2,save=(med-b.price)*50;
   $('stats').innerHTML=`<div class="stat"><b>${fmtP(med)}</b><span>prix médian du coin</span></div><div class="stat"><b class="c2">${fmtP(ps[n-1])}</b><span>le plus cher</span></div><div class="stat save"><b>${fmtE(Math.max(0,save))}</b><span>d’économie sur 50 L</span></div>`;
   $('stats').hidden=false;
-  drawMap();renderList();
+  drawMap();renderList();renderCard();
+}
+function renderBest(){
+  const f=fuel(),ok=S.stations.filter(s=>!s.out);
+  if(!ok.length)return;
+  const b=ok[0];
+  $('totem').innerHTML=`<div class="thead"><span class="fueltag">${f.label} <i>${f.sub}</i></span><span class="klabel">Le moins cher à ${fmtD(b.dist)}</span></div>
+    <div class="price">${fmtP(b.price)}<small>€/L</small></div>
+    <div>${b.brand?`<p class="tbrand">${esc(b.brand)}</p>`:''}<p class="addr">${esc(b.adresse)}<br>${esc(b.cp)} ${esc(b.ville)}</p></div>
+    <p class="meta"><span>Prix mis à jour ${ago(b.maj)}</span>${b.h24?'<span class="badge">24h/24</span>':''}${b.autoroute?'<span class="badge">Autoroute</span>':''}</p>
+    <div class="go">${navLinks(b).map(l=>`<a href="${l.u}" target="_blank" rel="noopener">${l.t}</a>`).join('')}</div>`;
 }
 function renderList(){
   const ok=S.stations.filter(s=>!s.out),out=S.stations.filter(s=>s.out);
@@ -498,29 +724,26 @@ function renderList(){
     const c=s.out?'':'c'+priceClass(s.price,lo,hi),d=s.price-lo,nav=navLinks(s)[1];
     return `<li class="st${isOld(s.maj)||s.out?' old':''}${s.id===S.sel?' sel':''}" data-id="${esc(s.id)}" tabindex="0">
       <div class="p ${c}">${fmtP(s.price)}<small>${s.out?'en rupture':d<.0005?'le moins cher':'+'+fmtP(d)}</small></div>
-      <div><div class="a">${esc(s.adresse)}</div><div class="m">${esc(s.cp)} ${esc(s.ville)} · <span class="nw">${ago(s.maj)}</span>${s.h24?' · <span class="nw">24h/24</span>':''}${s.autoroute?' · autoroute':''}</div></div>
+      <div>${s.brand?`<div class="b">${esc(s.brand)}</div><div class="ad">${esc(s.adresse)}</div>`:`<div class="a">${esc(s.adresse)}</div>`}<div class="m">${esc(s.cp)} ${esc(s.ville)} · <span class="nw">${ago(s.maj)}</span>${s.h24?' · <span class="nw">24h/24</span>':''}${s.autoroute?' · autoroute':''}</div></div>
       <div class="d">${fmtD(s.dist)}<br><a href="${nav.u}" target="_blank" rel="noopener">Y aller</a></div></li>`;
   }).join('');
   $('more').hidden=arr.length<=S.shown;
   $('listwrap').hidden=false;
 }
-function select(id,fromMap){
-  S.sel=S.sel===id&&!fromMap?null:id;
+// Toucher une station sur la carte ouvre sa fiche dans la carte, sans faire défiler la page.
+function select(id,from){
+  S.sel=from==='list'&&S.sel===id?null:id;
   document.querySelectorAll('.st').forEach(li=>li.classList.toggle('sel',li.dataset.id===S.sel));
-  refreshPins();
-  const s=S.stations.find(x=>x.id===S.sel);
-  if(!s)return;
-  if(fromMap){
-    let li=document.querySelector(`.st[data-id="${CSS.escape(id)}"]`);
-    if(!li){S.shown=Math.max(S.shown,(S.sort==='dist'?[...S.stations].sort((a,b)=>a.dist-b.dist):S.stations).findIndex(x=>x.id===id)+1);renderList();li=document.querySelector(`.st[data-id="${CSS.escape(id)}"]`)}
-    li&&li.scrollIntoView({block:'center',behavior:'smooth'});
-  }else if(map){
-    map.easeTo({center:[s.lon,s.lat],zoom:Math.max(map.getZoom(),14),duration:600});
-    if(innerWidth<900)$('map').scrollIntoView({block:'center',behavior:'smooth'});
-  }
+  refreshPins();renderCard();
+  const s=cur();
+  if(!s||!map)return;
+  if(from==='list'){
+    if(innerWidth<900&&!S.full)$('mapbox').scrollIntoView({block:'center',behavior:'smooth'});
+    map.easeTo({center:[s.lon,s.lat],zoom:Math.max(map.getZoom(),14),offset:[0,-cardH()/2],duration:600});
+  }else showOnMap(s);
 }
-$('list').addEventListener('click',e=>{if(e.target.closest('a'))return;const li=e.target.closest('.st');if(li)select(li.dataset.id,false)});
-$('list').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('st'))select(e.target.dataset.id,false)});
+$('list').addEventListener('click',e=>{if(e.target.closest('a'))return;const li=e.target.closest('.st');if(li)select(li.dataset.id,'list')});
+$('list').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('st'))select(e.target.dataset.id,'list')});
 
 /* ---------- démarrage ---------- */
 async function start(){
