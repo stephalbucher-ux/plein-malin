@@ -5,7 +5,7 @@ Appli web gratuite qui affiche les stations-service les moins chères autour de 
 - **Position** : bouton « Me localiser » (GPS du téléphone) ou recherche d'une ville / d'un code postal.
 - **Prix** : API ouverte du gouvernement, jeu « Prix des carburants en France – Flux instantané – v2 » (DGCCRF, mis à jour toutes les 10 min environ) sur data.economie.gouv.fr. Aucune clé, aucun abonnement.
 - **Recherche de lieu** : API de géocodage de l'IGN (data.geopf.fr).
-- **Carte** : Leaflet + fond de carte OpenStreetMap (gratuit, sans clé).
+- **Carte** : MapLibre + style « Liberty » d’OpenFreeMap (gratuit, sans clé, données OpenStreetMap).
 
 ## Fichiers
 

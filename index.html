@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.css">
 <style>
 /* VOICE everyday, outil de poche à ouvrir au feu rouge
    IDEA le totem de prix au bord de la route : panneau sombre, étiquette carburant, chiffres lumineux
@@ -90,7 +90,7 @@ h1{font:700 clamp(30px,6vw,40px)/1 "Barlow Condensed",sans-serif;letter-spacing:
 .stat b{display:block;font:700 26px/1.1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
 .stat span{font-size:13px;color:var(--muted);line-height:1.3;display:block}
 .stat.save b{color:var(--green)}
-#map{height:300px;border-radius:18px;border:1px solid var(--line);background:var(--panel);z-index:0}
+#map{height:320px;border-radius:18px;border:1px solid var(--line);background:#e8eae6;z-index:0;overflow:hidden}
 .mapnote{font-size:13px;color:var(--muted);margin:6px 2px 0}
 .lhead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:4px 0 8px}
 .lhead h2{font:700 24px/1.1 "Barlow Condensed",sans-serif;margin:0}
@@ -111,13 +111,14 @@ h1{font:700 clamp(30px,6vw,40px)/1 "Barlow Condensed",sans-serif;letter-spacing:
 .msg b{display:block;margin-bottom:2px}
 .msg .btn{margin-top:10px}
 .more{margin:12px auto 0;display:flex}
-.pin{display:inline-block;transform:translate(-50%,calc(-100% - 7px));background:#fff;color:#121417;border:2px solid currentColor;border-radius:8px;padding:0 5px;font:700 15px/1.35 "Barlow Condensed",sans-serif;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.25);position:relative}
+.pin{display:inline-block;background:#fff;color:#121417;border:2px solid currentColor;border-radius:8px;padding:0 5px;font:700 15px/1.35 "Barlow Condensed",sans-serif;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.25);position:relative}
 .pin::after{content:"";position:absolute;left:50%;bottom:-6px;width:8px;height:8px;background:inherit;border-right:2px solid;border-bottom:2px solid;border-color:inherit;transform:translateX(-50%) rotate(45deg)}
 .pin.k0{border-color:#0a8f4e}.pin.k1{border-color:#d48300}.pin.k2{border-color:#c9342b}
 .pin.best{background:#0a8f4e;color:#fff;border-color:#0a8f4e;font-size:17px}
 .pin.on{background:#121417;color:#fff;border-color:#121417}
-.leaflet-div-icon{background:none;border:0}
-@media (prefers-color-scheme:dark){.leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.9)}}
+.mk{cursor:pointer;padding-bottom:7px;line-height:0}
+.mk:has(.dot){padding:0}
+.maplibregl-ctrl-attrib{font-size:11px}
 .dot{display:block;width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid #0a8f4e;box-shadow:0 1px 3px rgba(0,0,0,.3);cursor:pointer}
 .dot.k1{border-color:#d48300}.dot.k2{border-color:#c9342b}
 .me{width:16px;height:16px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 2px rgba(26,115,232,.35)}
@@ -176,10 +177,10 @@ footer p{margin:0 0 6px;max-width:70ch}
 
 <footer class="wrap">
   <p>Prix officiels déclarés par les stations au site gouvernemental prix-carburants.gouv.fr (données ouvertes DGCCRF, mises à jour toutes les 10 minutes environ). Un prix peut avoir changé depuis sa dernière mise à jour : l’heure est indiquée pour chaque station.</p>
-  <p>Votre position reste sur votre téléphone : elle sert seulement à interroger l’API publique des prix. Carte © les contributeurs OpenStreetMap.</p>
+  <p>Votre position reste sur votre téléphone : elle sert seulement à interroger l’API publique des prix. Carte OpenFreeMap, données © les contributeurs OpenStreetMap.</p>
 </footer>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.js"></script>
 <script>
 {
 const API='https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/prix-des-carburants-en-france-flux-instantane-v2/records';
@@ -246,47 +247,72 @@ $('sort').addEventListener('change',e=>{S.sort=e.target.value;S.shown=PAGE;rende
 $('more').addEventListener('click',()=>{S.shown+=PAGE;renderList()});
 {const c=document.querySelector(`#fuels input[value="${S.fuel}"]`);c&&c.parentElement.scrollIntoView({block:'nearest',inline:'center'})}
 
-/* ---------- carte ---------- */
-let map=null,layer=null,meMk=null,circle=null,markers=new Map();
+/* ---------- carte (MapLibre + OpenFreeMap, gratuit et sans clé) ---------- */
+const STYLE='https://tiles.openfreemap.org/styles/liberty';
+let map=null,mapReady=false,meMk=null,markers=new Map();
+const EMPTY={type:'FeatureCollection',features:[]};
+function mapOff(){$('map').hidden=true;$('mapnote').textContent='Carte indisponible sur cet appareil. La liste reste à jour.'}
 function initMap(){
-  if(map||!window.L)return;
-  map=L.map('map',{zoomControl:true,attributionControl:true,scrollWheelZoom:false}).setView([46.6,2.4],5);
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(map);
-  layer=L.layerGroup().addTo(map);
-  map.on('focus',()=>map.scrollWheelZoom.enable());
+  if(map)return;
+  if(!window.maplibregl){mapOff();return}
+  try{
+    map=new maplibregl.Map({container:'map',style:STYLE,center:[2.4,46.6],zoom:4.6,attributionControl:{compact:true},dragRotate:false,pitchWithRotate:false,cooperativeGestures:false});
+  }catch(e){map=null;mapOff();return}
+  map.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-left');
+  map.touchZoomRotate.disableRotation();
+  map.scrollZoom.disable();
+  map.getCanvas().addEventListener('click',()=>map.scrollZoom.enable(),{once:true});
+  map.on('load',()=>{
+    map.addSource('zone',{type:'geojson',data:EMPTY});
+    map.addLayer({id:'zone-fill',type:'fill',source:'zone',paint:{'fill-color':'#0a8f4e','fill-opacity':.06}});
+    map.addLayer({id:'zone-line',type:'line',source:'zone',paint:{'line-color':'#0a8f4e','line-width':1.5,'line-opacity':.8}});
+    mapReady=true;drawZone();
+  });
 }
 initMap();
-if(!window.L){$('map').hidden=true;$('mapnote').textContent='Carte indisponible pour le moment. La liste reste à jour.'}
 
 function priceClass(p,lo,hi){const t=hi>lo?(p-lo)/(hi-lo):0;return t<.34?0:t<.67?1:2}
-
+function zoneBox(lat,lon,km){const dLat=km/111.32,dLon=km/(111.32*Math.cos(lat*Math.PI/180));return {dLat,dLon}}
+function drawZone(){
+  if(!map||!mapReady)return;
+  const src=map.getSource('zone');if(!src)return;
+  if(!S.pos){src.setData(EMPTY);return}
+  const {lat,lon}=S.pos,{dLat,dLon}=zoneBox(lat,lon,S.radius),ring=[];
+  for(let a=0;a<=64;a++){const t=a/64*2*Math.PI;ring.push([lon+Math.cos(t)*dLon,lat+Math.sin(t)*dLat])}
+  src.setData({type:'Feature',geometry:{type:'Polygon',coordinates:[ring]},properties:{}});
+}
+function clearMap(){markers.forEach(v=>v.m.remove());markers.clear();if(meMk){meMk.remove();meMk=null}}
+const LABELS=15;
+const zi=(i,on)=>on?3000:i<LABELS?1000-i:1;
+function makeMarker(v){
+  const lab=v.i<LABELS||v.on,el=document.createElement('div');
+  el.className='mk';el.title=v.s.adresse+', '+v.s.ville;
+  const inner=document.createElement('span');
+  inner.className=lab?'pin '+v.k+(v.on?' on':''):'dot '+v.k;
+  if(lab)inner.textContent=fmtP(v.s.price);
+  el.append(inner);el.style.zIndex=zi(v.i,v.on);
+  el.addEventListener('click',e=>{e.stopPropagation();select(v.s.id,true)});
+  v.m=new maplibregl.Marker({element:el,anchor:lab?'bottom':'center'}).setLngLat([v.s.lon,v.s.lat]).addTo(map);
+}
 function drawMap(){
-  if(!map||!S.pos)return;
-  layer.clearLayers();markers.clear();
+  if(!map)return;
+  clearMap();
+  if(!S.pos){drawZone();return}
   const {lat,lon}=S.pos;
-  meMk=L.marker([lat,lon],{icon:L.divIcon({className:'',html:'<div class="me"></div>',iconSize:[16,16],iconAnchor:[8,8]}),keyboard:false,interactive:false}).addTo(layer);
-  circle=L.circle([lat,lon],{radius:S.radius*1000,color:'#0a8f4e',weight:1.5,fillOpacity:.04,interactive:false}).addTo(layer);
+  const me=document.createElement('div');me.className='me';
+  meMk=new maplibregl.Marker({element:me}).setLngLat([lon,lat]).addTo(map);
+  drawZone();
   const st=S.stations.filter(s=>!s.out);
   if(st.length){
     const lo=st[0].price,hi=st[st.length-1].price;
-    st.slice(0,200).forEach((s,i)=>{
-      const k=i===0?'best':'k'+priceClass(s.price,lo,hi);
-      const m=L.marker([s.lat,s.lon],{icon:pinIcon(s,k,i,false),zIndexOffset:zi(i,false),title:s.adresse+', '+s.ville,riseOnHover:true});
-      m.on('click',()=>select(s.id,true));
-      m.addTo(layer);markers.set(s.id,{m,k,i,s,on:false});
-    });
+    st.slice(0,200).forEach((s,i)=>{const v={s,i,k:i===0?'best':'k'+priceClass(s.price,lo,hi),on:false};makeMarker(v);markers.set(s.id,v)});
   }
-  map.invalidateSize();
-  map.fitBounds(circle.getBounds(),{padding:[8,8]});
-}
-const LABELS=15;
-const zi=(i,on)=>on?3000:i<LABELS?1000-i:-i;
-function pinIcon(s,k,i,on){
-  if(i<LABELS||on)return L.divIcon({className:'',html:`<span class="pin ${k}${on?' on':''}">${fmtP(s.price)}</span>`,iconSize:[0,0]});
-  return L.divIcon({className:'',html:`<span class="dot ${k}"></span>`,iconSize:[14,14],iconAnchor:[7,7]});
+  const {dLat,dLon}=zoneBox(lat,lon,S.radius);
+  map.resize();
+  map.fitBounds([[lon-dLon,lat-dLat],[lon+dLon,lat+dLat]],{padding:12,duration:0});
 }
 function refreshPins(){
-  markers.forEach((v,id)=>{const on=id===S.sel;if(on!==v.on){v.on=on;v.m.setIcon(pinIcon(v.s,v.k,v.i,on));v.m.setZIndexOffset(zi(v.i,on))}});
+  markers.forEach((v,id)=>{const on=id===S.sel;if(on!==v.on){v.on=on;v.m.remove();makeMarker(v)}});
 }
 
 /* ---------- position ---------- */
@@ -417,7 +443,7 @@ function renderTotem(mode,text){
   const head=`<div class="thead"><span class="fueltag">${f.label} <i>${f.sub}</i></span><span class="klabel">${mode==='best'?'Le moins cher':''}</span></div>`;
   if(mode==='empty'){
     t.innerHTML=head+`<div class="price dim">-,---<small>€/L</small></div><p class="addr">Où êtes-vous ?</p><p class="meta">Touchez « Me localiser » ou tapez une ville pour voir les stations les moins chères autour de vous.</p>`;
-    $('stats').hidden=true;$('listwrap').hidden=true;if(layer)layer.clearLayers();return;
+    $('stats').hidden=true;$('listwrap').hidden=true;if(map)clearMap();return;
   }
   if(mode==='loading'){
     t.innerHTML=head+`<div class="price dim">-,---<small>€/L</small></div><p class="addr">${esc(text||'Recherche des prix…')}</p><p class="meta">Prix officiels en direct</p>`;return;
@@ -471,7 +497,7 @@ function select(id,fromMap){
     if(!li){S.shown=Math.max(S.shown,(S.sort==='dist'?[...S.stations].sort((a,b)=>a.dist-b.dist):S.stations).findIndex(x=>x.id===id)+1);renderList();li=document.querySelector(`.st[data-id="${CSS.escape(id)}"]`)}
     li&&li.scrollIntoView({block:'center',behavior:'smooth'});
   }else if(map){
-    map.setView([s.lat,s.lon],Math.max(map.getZoom(),14),{animate:true});
+    map.easeTo({center:[s.lon,s.lat],zoom:Math.max(map.getZoom(),14),duration:600});
     if(innerWidth<900)$('map').scrollIntoView({block:'center',behavior:'smooth'});
   }
 }
