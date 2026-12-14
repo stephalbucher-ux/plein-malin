@@ -14,6 +14,7 @@ Appli web gratuite qui affiche les stations-service les moins chères autour de 
 | `index.html` | Toute l'appli (HTML, CSS, JavaScript) |
 | `manifest.webmanifest` | Permet « Ajouter à l'écran d'accueil » |
 | `icons/` | Icônes de l'appli (iPhone 180 px, Android 192 / 512 px) |
+| `sw.js` | Service worker minimal (installation + message hors connexion, aucun cache) |
 | `vercel.json` | En-têtes de cache pour Vercel |
 
 ## Installer sur iPhone
