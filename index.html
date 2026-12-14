@@ -117,6 +117,7 @@ h1{font:700 clamp(30px,6vw,40px)/1 "Barlow Condensed",sans-serif;letter-spacing:
 .pin.best{background:#0a8f4e;color:#fff;border-color:#0a8f4e;font-size:17px}
 .pin.on{background:#121417;color:#fff;border-color:#121417}
 .leaflet-div-icon{background:none;border:0}
+@media (prefers-color-scheme:dark){.leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.9)}}
 .dot{display:block;width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid #0a8f4e;box-shadow:0 1px 3px rgba(0,0,0,.3);cursor:pointer}
 .dot.k1{border-color:#d48300}.dot.k2{border-color:#c9342b}
 .me{width:16px;height:16px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 2px rgba(26,115,232,.35)}
@@ -175,7 +176,7 @@ footer p{margin:0 0 6px;max-width:70ch}
 
 <footer class="wrap">
   <p>Prix officiels déclarés par les stations au site gouvernemental prix-carburants.gouv.fr (données ouvertes DGCCRF, mises à jour toutes les 10 minutes environ). Un prix peut avoir changé depuis sa dernière mise à jour : l’heure est indiquée pour chaque station.</p>
-  <p>Votre position reste sur votre téléphone : elle sert seulement à interroger l’API publique des prix. Carte © OpenStreetMap, © CARTO.</p>
+  <p>Votre position reste sur votre téléphone : elle sert seulement à interroger l’API publique des prix. Carte © les contributeurs OpenStreetMap.</p>
 </footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -249,9 +250,8 @@ $('more').addEventListener('click',()=>{S.shown+=PAGE;renderList()});
 let map=null,layer=null,meMk=null,circle=null,markers=new Map();
 function initMap(){
   if(map||!window.L)return;
-  const dark=matchMedia('(prefers-color-scheme: dark)').matches;
   map=L.map('map',{zoomControl:true,attributionControl:true,scrollWheelZoom:false}).setView([46.6,2.4],5);
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/'+(dark?'dark_all':'rastertiles/voyager')+'/{z}/{x}/{y}{r}.png',{maxZoom:19,subdomains:'abcd',attribution:'© OpenStreetMap, © CARTO'}).addTo(map);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(map);
   layer=L.layerGroup().addTo(map);
   map.on('focus',()=>map.scrollWheelZoom.enable());
 }
