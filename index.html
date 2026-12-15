@@ -52,11 +52,11 @@ h1{font:700 clamp(30px,6vw,40px)/1 "Barlow Condensed",sans-serif;letter-spacing:
 .sugg button{display:block;width:100%;text-align:left;padding:10px 10px;border:0;background:none;border-radius:8px;cursor:pointer}
 .sugg button:hover,.sugg button:focus-visible{background:var(--panel)}
 .sugg small{color:var(--muted)}
-.fuels{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-inline:-2px;padding:2px}
-.fuels::-webkit-scrollbar{display:none}
-.chip{position:relative;flex:none}
+/* Les 6 carburants sur 2 lignes de 3, sans défilement de côté. */
+.fuels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:600px}
+.chip{position:relative}
 .chip input,.seg input{position:absolute;opacity:0;pointer-events:none}
-.chip span{display:flex;flex-direction:column;justify-content:center;min-height:46px;padding:4px 14px;border:1px solid var(--line);border-radius:12px;background:var(--chip);cursor:pointer;line-height:1.15}
+.chip span{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;height:100%;min-height:46px;padding:4px 6px;border:1px solid var(--line);border-radius:12px;background:var(--chip);cursor:pointer;line-height:1.15;white-space:nowrap}
 .chip b{font:700 18px/1.1 "Barlow Condensed",sans-serif}
 .chip small{font-size:12px;color:var(--muted)}
 .chip input:checked+span{background:var(--ink);border-color:var(--ink);color:var(--bg)}
@@ -150,6 +150,8 @@ html.lock,html.lock body{overflow:hidden;overscroll-behavior:none}
 .mk{cursor:pointer;padding-bottom:7px;line-height:0}
 .mk:has(.dot){padding:0}
 .maplibregl-ctrl-attrib{font-size:11px}
+.maplibregl-cooperative-gesture-screen{font:600 16px/1.35 Inter,system-ui,sans-serif;background:rgba(18,20,23,.18);text-align:center}
+.maplibregl-cooperative-gesture-screen>div{background:#121417;color:#fff;padding:10px 16px;border-radius:14px;max-width:86%;box-shadow:0 6px 20px rgba(0,0,0,.3)}
 .dot{display:block;width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid #0a8f4e;box-shadow:0 1px 3px rgba(0,0,0,.3);cursor:pointer}
 .dot.k1{border-color:#d48300}.dot.k2{border-color:#c9342b}
 .me{width:16px;height:16px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 2px rgba(26,115,232,.35)}
@@ -302,21 +304,27 @@ $('fuels').addEventListener('change',e=>{S.fuel=e.target.value;store.set('fuel',
 $('radius').addEventListener('change',e=>{S.radius=+e.target.value;store.set('radius',S.radius);load()});
 $('sort').addEventListener('change',e=>{S.sort=e.target.value;S.shown=PAGE;renderList()});
 $('more').addEventListener('click',()=>{S.shown+=PAGE;renderList()});
-{const c=document.querySelector(`#fuels input[value="${S.fuel}"]`);c&&c.parentElement.scrollIntoView({block:'nearest',inline:'center'})}
 
 /* ---------- carte (MapLibre + OpenFreeMap, gratuit et sans clé) ---------- */
 const STYLE='https://tiles.openfreemap.org/styles/liberty';
 const EMPTY={type:'FeatureCollection',features:[]};
 let map=null,mapReady=false,meMk=null,pins=new Map(),dotData=EMPTY;
+// Sur écran tactile, un doigt fait défiler la page même au-dessus de la carte ;
+// la carte se déplace avec deux doigts, ou avec un seul en plein écran.
+const TOUCH=matchMedia('(hover: none) and (pointer: coarse)').matches;
 function mapOff(){$('mapbox').hidden=true;$('mapnote').textContent='Carte indisponible sur cet appareil. La liste reste à jour.'}
 function initMap(){
   if(map)return;
   if(!window.maplibregl){mapOff();return}
   try{
     map=new maplibregl.Map({container:'map',style:STYLE,center:[2.4,46.6],zoom:4.6,attributionControl:{compact:true},
-      dragRotate:false,pitchWithRotate:false,maxPitch:0,cooperativeGestures:false,
+      dragRotate:false,pitchWithRotate:false,maxPitch:0,cooperativeGestures:TOUCH,
+      locale:{'CooperativeGesturesHandler.MobileHelpText':'Deux doigts pour déplacer la carte, ou « Plein écran »',
+        'CooperativeGesturesHandler.WindowsHelpText':'Ctrl + molette pour zoomer','CooperativeGesturesHandler.MacHelpText':'⌘ + molette pour zoomer',
+        'NavigationControl.ZoomIn':'Zoomer','NavigationControl.ZoomOut':'Dézoomer'},
       fadeDuration:0,renderWorldCopies:false,clickTolerance:6,pixelRatio:Math.min(window.devicePixelRatio||1,2)});
   }catch(e){map=null;mapOff();return}
+  if(TOUCH)$('mapnote').textContent='Distances à vol d’oiseau. Touchez un prix pour voir la station, deux doigts pour déplacer la carte.';
   map.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-left');
   map.touchZoomRotate.disableRotation();
   if(map.keyboard&&map.keyboard.disableRotation)map.keyboard.disableRotation();
@@ -451,6 +459,8 @@ function setFull(on,fromPop){
   S.full=on;fsLabel();
   $('mapwrap').classList.toggle('full',on);
   document.documentElement.classList.toggle('lock',on);
+  // En plein écran la page ne défile plus : la carte reprend le déplacement à un doigt.
+  if(TOUCH&&map.cooperativeGestures){if(on)map.cooperativeGestures.disable();else map.cooperativeGestures.enable()}
   if(on){map.scrollZoom.enable();try{history.pushState({pmMap:1},'')}catch(e){}}
   else if(!fromPop&&history.state&&history.state.pmMap){try{history.back()}catch(e){}}
   map.resize();
