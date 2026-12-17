@@ -10,6 +10,20 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Plein Malin">
+<link rel="canonical" href="https://plein-malin-psi.vercel.app/">
+<!-- Aperçu du lien quand on le partage (WhatsApp, SMS, réseaux sociaux) -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Plein Malin">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:url" content="https://plein-malin-psi.vercel.app/">
+<meta property="og:title" content="Plein Malin – le carburant le moins cher autour de vous">
+<meta property="og:description" content="Gazole, SP95-E10, SP98, E85, GPLc : les prix officiels en direct sur une carte. Gratuit, sans pub, à installer sur iPhone ou Android.">
+<meta property="og:image" content="https://plein-malin-psi.vercel.app/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Plein Malin, le carburant le moins cher autour de vous">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -33,7 +47,13 @@ button,input{font:inherit;color:inherit}
 a{color:inherit}
 .wrap{max-width:1240px;margin:0 auto;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
 .top{padding-top:calc(env(safe-area-inset-top,0px) + 18px);padding-bottom:6px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:10px}
+.brand{display:flex;align-items:center;gap:10px;flex:1 1 0}
+.top .where{order:1}.top .wa{order:2}
+/* Bouton de partage WhatsApp (vert WhatsApp, encre sombre pour rester lisible) */
+.wa{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;min-width:44px;padding:0 14px;border-radius:12px;border:0;background:#25d366;color:#07301a;font-weight:600;font-size:15px;text-decoration:none;white-space:nowrap;cursor:pointer;flex:none}
+.wa svg{width:20px;height:20px;flex:none}
+.wa:active{transform:translateY(1px)}
+.wa:focus-visible{outline:3px solid color-mix(in srgb,#25d366 60%,transparent);outline-offset:2px}
 .brand svg{width:38px;height:38px;flex:none}
 h1{font:700 clamp(30px,6vw,40px)/1 "Barlow Condensed",sans-serif;letter-spacing:-.01em;margin:0}
 .tag{color:var(--muted);font-size:14px;margin:2px 0 0}
@@ -160,15 +180,29 @@ footer p{margin:0 0 6px;max-width:70ch}
 [hidden]{display:none!important}
 .install{position:fixed;z-index:2000;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:560px;margin:0 auto;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:18px;box-shadow:0 14px 44px rgba(0,0,0,.28);padding:14px 14px 12px;display:grid;grid-template-columns:52px minmax(0,1fr);gap:4px 12px;align-items:start;animation:rise .35s ease-out}
 .install img{width:52px;height:52px;border-radius:12px;display:block}
+.install:focus{outline:none}
 .install b.t{display:block;font:700 22px/1.15 "Barlow Condensed",sans-serif}
 .install p{margin:2px 0 0;font-size:15px;line-height:1.45}
 .install p svg{width:18px;height:18px;vertical-align:-3px;color:#0a7cff}
 .iact{grid-column:1/-1;display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
 .iact .btn{min-height:42px}
-.linkbtn{background:none;border:0;padding:0;margin:0 0 10px;color:var(--green);font-weight:600;font-size:14px;text-decoration:underline;cursor:pointer}
+.linkbtn{background:none;border:0;padding:0;margin:0;color:var(--green);font-weight:600;font-size:14px;text-decoration:underline;cursor:pointer}
+.fact{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin:0 0 14px}
+/* Invitation reçue par un lien partagé : fenêtre plus grande, fond assombri, étapes numérotées */
+.ibg{position:fixed;inset:0;z-index:1999;background:rgba(10,12,14,.5);animation:fade .25s ease-out}
+.install.inv{grid-template-columns:64px minmax(0,1fr);gap:6px 14px;padding:18px 18px 14px;max-width:520px;border-radius:22px}
+.install.inv img{width:64px;height:64px;border-radius:15px}
+.install.inv b.t{font-size:26px}
+.isteps{grid-column:1/-1;list-style:none;margin:10px 0 0;padding:0;display:grid;gap:10px;counter-reset:st}
+.isteps li{counter-increment:st;display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:start;font-size:15px;line-height:1.45}
+.isteps li::before{content:counter(st);display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--green);color:var(--green-ink);font:700 17px/1 "Barlow Condensed",sans-serif}
+.isteps svg{width:18px;height:18px;vertical-align:-3px;color:#0a7cff}
+.install.inv .iact{margin-top:12px}
 @keyframes rise{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
-@media(prefers-reduced-motion:reduce){.install{animation:none}}
-@media(max-width:600px){.where{text-align:left;width:100%}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.install,.ibg{animation:none}}
+@media(max-width:600px){.where{text-align:left;width:100%;order:3!important}.top{align-items:center}}
+@media(max-width:440px){.top .wa{flex-direction:column;gap:1px;min-height:52px;padding:4px 9px;font-size:11.5px;line-height:1.1}.top .wa svg{width:22px;height:22px}.install.inv .iact{flex-wrap:wrap}.install.inv .iact .btn{flex:1 1 auto}}
 @media(max-width:420px){.btn.primary{padding:0 12px}.stat b{font-size:22px}.st{grid-template-columns:80px minmax(0,1fr) auto;gap:4px 10px}.st .p{font-size:27px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 </style>
@@ -179,6 +213,7 @@ footer p{margin:0 0 6px;max-width:70ch}
     <svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#0a8f4e"/><path d="M11 31V11.5A2.5 2.5 0 0 1 13.5 9h8A2.5 2.5 0 0 1 24 11.5V31z" fill="#fff"/><rect x="13.5" y="12" width="8" height="6" rx="1" fill="#0a8f4e"/><path d="M24 15h2.5a2 2 0 0 1 2 2v9a1.6 1.6 0 0 0 3.2 0V15.5l-3-3" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="9" y="30" width="17" height="2.5" rx="1" fill="#fff"/></svg>
     <div><h1>Plein Malin</h1><p class="tag">Les stations les moins chères autour de vous</p></div>
   </div>
+  <a class="wa" id="waTop" href="https://wa.me/" target="_blank" rel="noopener" aria-label="Partager l’appli sur WhatsApp" title="Partager l’appli sur WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M12 3.5c4.7 0 8.5 3.4 8.5 7.6s-3.8 7.6-8.5 7.6c-1.1 0-2.2-.2-3.2-.6L4 20l1.3-3.9a7.2 7.2 0 0 1-1.8-5c0-4.2 3.8-7.6 8.5-7.6z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M9.5 13.5l5-5M10.6 8.5h3.9v3.9"/></svg><span>Partager</span></a>
   <div class="where" id="where" aria-live="polite"></div>
 </header>
 
@@ -227,14 +262,19 @@ footer p{margin:0 0 6px;max-width:70ch}
   </section>
 </main>
 
-<div class="install" id="install" role="dialog" aria-labelledby="instT" hidden>
+<div class="ibg" id="instBg" hidden></div>
+<div class="install" id="install" role="dialog" aria-labelledby="instT" tabindex="-1" hidden>
   <img src="icons/icon-192.png" alt="">
   <div><b class="t" id="instT">Installer Plein Malin</b><p id="instTxt"></p></div>
+  <ol class="isteps" id="instSteps" hidden></ol>
   <div class="iact"><button class="btn" type="button" id="instLater">Plus tard</button><button class="btn primary" type="button" id="instGo" hidden>Installer</button></div>
 </div>
 
 <footer class="wrap">
-  <button class="linkbtn" type="button" id="instFoot" hidden>Installer l’appli sur mon téléphone</button>
+  <div class="fact">
+    <a class="wa" id="waFoot" href="https://wa.me/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M12 3.5c4.7 0 8.5 3.4 8.5 7.6s-3.8 7.6-8.5 7.6c-1.1 0-2.2-.2-3.2-.6L4 20l1.3-3.9a7.2 7.2 0 0 1-1.8-5c0-4.2 3.8-7.6 8.5-7.6z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M9.5 13.5l5-5M10.6 8.5h3.9v3.9"/></svg><span>Partager l’appli sur WhatsApp</span></a>
+    <button class="linkbtn" type="button" id="instFoot" hidden>Installer l’appli sur mon téléphone</button>
+  </div>
   <p>Prix officiels déclarés par les stations au site gouvernemental prix-carburants.gouv.fr (données ouvertes DGCCRF, mises à jour toutes les 10 minutes environ). Un prix peut avoir changé depuis sa dernière mise à jour : l’heure est indiquée pour chaque station.</p>
   <p>Votre position reste sur votre téléphone : elle sert seulement à interroger l’API publique des prix. Carte OpenFreeMap. Fond de carte et noms des enseignes © les contributeurs OpenStreetMap : l’enseigne est celle de la station repérée au même endroit sur OpenStreetMap.</p>
 </footer>
@@ -763,40 +803,84 @@ async function start(){
   if(S.pos)load();
   if(granted||(S.pos&&S.pos.gps))locate();
 }
+/* ---------- partage sur WhatsApp ---------- */
+// Le lien partagé finit par « ?invite » : la personne qui l'ouvre voit tout de suite l'invitation à installer.
+{
+  const CANON='https://plein-malin-psi.vercel.app';
+  const site=location.protocol==='https:'&&!/^(localhost|127\.|\[::1\])/.test(location.hostname)?location.origin:CANON;
+  const msg='⛽ Plein Malin : les stations les moins chères autour de toi, avec les prix officiels en direct. Gratuit, sans pub, sans compte.\n👉 Installe-la sur ton téléphone (iPhone ou Android) : '+site+'/?invite';
+  const url='https://wa.me/?text='+encodeURIComponent(msg);
+  document.querySelectorAll('a.wa').forEach(a=>a.href=url);
+}
+
 /* ---------- installation sur l'écran d'accueil ---------- */
 {
   const ua=navigator.userAgent;
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
   const iOS=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
   const android=/Android/.test(ua);
-  const inApp=/FBAN|FBAV|Instagram|Snapchat|TikTok|Line\//i.test(ua);
-  const box=$('install'),txt=$('instTxt'),go=$('instGo'),foot=$('instFoot');
+  // Navigateurs intégrés aux applis (WhatsApp, Facebook, Instagram, appli Google…) : impossible d'y installer l'appli.
+  const inApp=/FBAN|FBAV|FB_IAB|Instagram|Snapchat|TikTok|Line\/|LinkedInApp|WhatsApp|GSA\//i.test(ua);
+  const iosOther=iOS&&/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
+  const box=$('install'),bg=$('instBg'),title=$('instT'),txt=$('instTxt'),steps=$('instSteps'),go=$('instGo'),later=$('instLater'),foot=$('instFoot');
   const SHARE='<svg viewBox="0 0 24 24" aria-label="Partager"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 3v12M8 7l4-4 4 4M7 11H5v10h14V11h-2"/></svg>';
   let deferred=null;
   const snoozed=()=>Date.now()-store.get('instLater',0)<14*864e5;
+  // Arrivée par un lien d'invitation : on retire « ?invite » de l'adresse pour que l'icône installée ouvre la page normale.
+  // Dans le navigateur d'une appli, on le garde : « Ouvrir dans Safari / Chrome » reprendra l'invitation là-bas.
+  const params=new URLSearchParams(location.search);
+  let invite=params.has('invite');
+  if(invite&&!inApp){
+    params.delete('invite');const qs=params.toString();
+    try{history.replaceState(history.state,'',location.pathname+(qs?'?'+qs:'')+location.hash)}catch(e){}
+  }
+  const ol=a=>a.map(s=>`<li><span>${s}</span></li>`).join('');
+  function hide(){box.hidden=true;bg.hidden=true;invite=false}
   function show(force){
     if(standalone||store.get('installed',false))return;
     if(!force&&(snoozed()||!(iOS||android)))return;
-    go.hidden=true;
-    if(inApp)txt.textContent='Pour installer l’appli, ouvrez d’abord ce lien dans '+(iOS?'Safari':'Chrome')+' (menu ••• › Ouvrir dans le navigateur).';
+    const inv=invite,browser=iOS?'Safari':'Chrome';
+    box.classList.toggle('inv',inv);bg.hidden=!inv;
+    if(inv)box.setAttribute('aria-modal','true');else box.removeAttribute('aria-modal');
+    title.textContent=inv?'On vous a partagé Plein Malin':'Installer Plein Malin';
+    later.textContent=inv?'Continuer sans installer':'Plus tard';
+    go.hidden=true;steps.hidden=true;steps.innerHTML='';
+    if(inv){
+      // Invitation complète, étape par étape.
+      let list=null,extra='';
+      if(inApp)list=['Touchez le menu <b>•••</b> ou <b>⋮</b> en haut de l’écran.','Choisissez <b>« Ouvrir dans '+browser+' »</b> (ou « Ouvrir dans le navigateur »).','L’invitation à installer s’affichera là-bas.'];
+      else if(deferred){extra=(iOS||android)?' Touchez <b>Installer</b> : l’icône Plein Malin arrive sur votre écran d’accueil.':' Touchez <b>Installer</b> pour l’ajouter à cet ordinateur. Pour votre téléphone, ouvrez le lien depuis WhatsApp sur le mobile.';go.hidden=false}
+      else if(iOS)list=[iosOther?'Touchez <b>Partager</b> '+SHARE+' en haut, dans la barre d’adresse.':'Touchez <b>Partager</b> '+SHARE+' en bas de l’écran (ou <b>•••</b> puis <b>Partager</b>).','Choisissez <b>« Sur l’écran d’accueil »</b> (faites défiler la liste si besoin).','Touchez <b>Ajouter</b> : l’icône Plein Malin arrive sur votre écran d’accueil.'];
+      else if(android)list=['Ouvrez le menu du navigateur <b>⋮</b> (en haut à droite).','Choisissez <b>« Installer l’application »</b> ou <b>« Ajouter à l’écran d’accueil »</b>.','Confirmez : l’icône Plein Malin arrive sur votre écran d’accueil.'];
+      else extra=' Pour l’installer sur votre téléphone, ouvrez le lien depuis WhatsApp sur votre iPhone ou Android. Ici, vous pouvez déjà l’utiliser dans le navigateur.';
+      txt.innerHTML='Les prix des carburants autour de vous, en direct. '+(iOS||android?'Installez l’appli : gratuite, sans store, sans compte.':'Gratuite, sans pub, sans compte.')+extra;
+      if(list){steps.innerHTML=ol(list);steps.hidden=false}
+    }
+    else if(inApp)txt.textContent='Pour installer l’appli, ouvrez d’abord ce lien dans '+browser+' (menu ••• › Ouvrir dans le navigateur).';
     else if(deferred){txt.textContent='Ajoutez-la à votre écran d’accueil : elle s’ouvrira en plein écran, comme une vraie appli, sans passer par un store.';go.hidden=false}
     else if(iOS)txt.innerHTML='Touchez <b>Partager</b> '+SHARE+' (ou <b>•••</b> puis <b>Partager</b>), puis <b>« Sur l’écran d’accueil »</b>. L’appli s’ouvrira ensuite en plein écran.';
     else if(android)txt.innerHTML='Ouvrez le menu <b>⋮</b> du navigateur, puis <b>« Installer l’application »</b> ou <b>« Ajouter à l’écran d’accueil »</b>.';
     else txt.textContent='Utilisez le menu de votre navigateur pour installer l’appli ou l’ajouter à vos favoris.';
-    box.hidden=false;
+    const was=box.hidden;box.hidden=false;
+    if(inv&&was)try{box.focus({preventScroll:true})}catch(e){}
   }
+  function dismiss(){store.set('instLater',Date.now());hide()}
+  // Sur Android, Chrome propose son bouton « Installer » au bout de quelques secondes : l'invitation se met à jour toute seule.
   addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;foot.hidden=false;if(!box.hidden)show(true)});
-  addEventListener('appinstalled',()=>{store.set('installed',true);box.hidden=true;foot.hidden=true});
+  addEventListener('appinstalled',()=>{store.set('installed',true);hide();foot.hidden=true});
   go.addEventListener('click',async()=>{
     if(!deferred)return;
-    box.hidden=true;deferred.prompt();
+    hide();deferred.prompt();
     try{const r=await deferred.userChoice;if(r.outcome==='accepted'){store.set('installed',true);foot.hidden=true}}catch(e){}
     deferred=null;
   });
-  $('instLater').addEventListener('click',()=>{store.set('instLater',Date.now());box.hidden=true});
+  later.addEventListener('click',dismiss);
+  bg.addEventListener('click',dismiss);
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&!box.hidden&&!S.full)dismiss()});
   foot.addEventListener('click',()=>show(true));
   if(!standalone&&(iOS||android))foot.hidden=false;
-  setTimeout(()=>show(false),android?3500:2000);
+  if(invite&&!standalone)setTimeout(()=>show(true),600);
+  else setTimeout(()=>{if(box.hidden)show(false)},android?3500:2000);
   if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
 }
 
